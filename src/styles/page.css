@@ -1,0 +1,41 @@
+/* Regole attive solo quando M0 Toolkit mette l'attributo corrispondente su <html>. */
+html[data-m0t-accent] { --active: var(--m0t-accent-light) !important; }
+html[data-m0t-accent][data-theme="dark"] { --active: var(--m0t-accent-dark) !important; }
+
+html[data-m0t-scale] .body { font-size: calc(16px * var(--m0t-scale)); }
+html[data-m0t-scale] .body :is(code, pre) { font-size: calc(14px * var(--m0t-scale)); }
+html[data-m0t-scale] .story :is(h1, h2) { font-size: calc(16px * var(--m0t-scale)); }
+html[data-m0t-scale] .lead .story h1 { font-size: calc(20px * var(--m0t-scale)); }
+html[data-m0t-scale] :is(.meta, .comment .meta) { font-size: calc(12.5px * var(--m0t-scale)); }
+html[data-m0t-scale] textarea { font-size: calc(16px * var(--m0t-scale)); }
+
+html[data-m0t-reduce] :is(.arcade, .mast canvas, .mast .hat, .fresh, .rss, .rss-links, .reactions, .avatar, .thread-follow, #from-communities) {
+  display: none !important;
+}
+html[data-m0t-reduce] .mast { height: 56px; background-image: none; }
+
+html[data-m0t-focus] :is(.shell > header, #footer, .score, .save-share, .reactions, .thread-follow, .actions, .fresh) {
+  display: none !important;
+}
+html[data-m0t-focus] .shell { max-width: 820px; }
+/* Senza la colonna dei voti la griglia sposterebbe il testo nella cella sbagliata. */
+html[data-m0t-focus] :is(.lead .story, .comment-row) { display: block; }
+html[data-m0t-focus] main { --vote-width: 0px; --vote-column: 0px; }
+html[data-m0t-focus] .branch { --indent: 22px; border-left: 2px solid var(--line); padding-left: 12px; margin-left: 4px; }
+html[data-m0t-focus] .branch > .comment:first-child > .comment-row::before { content: none; }
+
+/* Spazio in fondo alla pagina, così il pulsante non copre mai i link del footer. */
+@media (max-width: 1180px) {
+  html[data-m0t-button]:not(.writing) body { padding-bottom: 64px; }
+}
+
+/* Commenti arrivati dall'ultima visita, sotto il contatore del sito. */
+a.discussion[data-m0t-new] { position: relative; }
+a.discussion[data-m0t-new]::after {
+  content: "+" attr(data-m0t-new) " nuovi"; position: absolute; top: calc(100% - 9px); left: 0;
+  font: 700 11px/1.2 ui-monospace, "SFMono-Regular", Consolas, monospace; color: var(--voted); white-space: nowrap;
+}
+a.discussion[data-m0t-new="1"]::after { content: "+1 nuovo"; }
+@media (max-width: 690px) {
+  a.discussion[data-m0t-new]::after { content: "+" attr(data-m0t-new); top: calc(100% - 5px); left: 50%; transform: translateX(-50%); }
+}

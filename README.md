@@ -9,7 +9,7 @@ Progetto indipendente, non affiliato a Macchina Zero.
 | Modulo | Cosa fa |
 | --- | --- |
 | **Quick Save** | L'icona segnalibro del sito salva anche qui, pure dagli elenchi; dalla pagina `/saved` il pulsante M0 importa i preferiti esistenti. Salva titolo, URL e data. Note, categoria (di base la community), stato aperta/completata, rimozione con annullamento. |
-| **Thread Tracker** | Registra le discussioni che apri (massimo 1000), con ultima visita e stato letto/non letto. Negli elenchi del sito segnala i commenti arrivati da allora ("+3 nuovi"). Mai nelle finestre private. |
+| **Thread Tracker** | Registra le discussioni che apri (massimo 1000), con ultima visita e stato letto/non letto. Negli elenchi del sito segnala i commenti arrivati da allora ("+3 nuovi") e li riporta nella sidebar, anche in Saved Threads. Il filtro "I miei thread" raccoglie quelli pubblicati da te. Mai nelle finestre private. |
 | **Smart Search** | Cerca per titolo, URL e note tra salvati e cronologia, con filtri. **Non** cerca in tutto il sito. |
 | **Markdown Tools** | Editor con anteprima secondo la [sintassi del sito](https://macchinazero.com/about#formatting), limiti di caratteri, copia e inserimento nella pagina previa conferma. |
 | **Code Formatter** | Prettier per JavaScript, TypeScript, HTML, CSS e JSON. Evidenziazione e riconoscimento anche per Python e Bash, per i quali ripulisce solo gli spazi. |
@@ -105,6 +105,10 @@ Restano da provare:
 - i **commenti eliminati o nascosti** nell'esportazione: nessuna pagina analizzata ne conteneva.
 
 L'anteprima Markdown è una reimplementazione delle regole documentate: nei casi limite può differire dal sito.
+
+### Nuovi commenti e thread propri
+
+L'estensione non controlla il sito in background: nella sidebar il conteggio si aggiorna quando la discussione compare in un elenco che apri. Serve almeno una visita registrata. I tuoi thread vengono riconosciuti quando li apri con l'accesso effettuato, o quando ricompaiono in un elenco dopo una visita; quelli anonimi no.
 
 ### Preferiti del sito
 

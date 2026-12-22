@@ -25,6 +25,9 @@ export function parseCount(text: string | null | undefined): number | undefined 
 const slugOf = (el: Element | null): string | undefined => el?.getAttribute('href')?.match(/^\/s\/([^/?#]+)/)?.[1];
 const categoryOf = (slug: string | undefined): string => (slug ? `/${slug}`.slice(0, 40) : 'Home');
 
+/** Nome dell'utente collegato, se c'è. Serve solo per il confronto con l'autore. */
+export const readUsername = (doc: Document, sel: Selectors): string | undefined => textOf(doc.querySelector(sel.username));
+
 /** Legge una storia da qualsiasi elenco, oppure quella in testa alla discussione. */
 export function readStory(story: Element, doc: Document, sel: Selectors): ThreadMeta | null {
   const time = story.querySelector(sel.storyTime);
@@ -38,6 +41,7 @@ export function readStory(story: Element, doc: Document, sel: Selectors): Thread
     category: categoryOf(slugOf(story.querySelector(sel.storyTag)) ?? slugOf(doc.querySelector(sel.community))),
     author: textOf(story.querySelector(sel.author)),
     publishedAt: parseSiteDate(time?.getAttribute('title')),
+    commentCount: parseCount(story.querySelector(sel.discussion)?.textContent),
   };
 }
 

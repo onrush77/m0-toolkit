@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { openThread } from '../services/browser/api';
+import { newLabel } from '../utils/text';
 import { useToast } from './toast';
 
 interface ThreadRowProps {
@@ -9,11 +10,13 @@ interface ThreadRowProps {
   detail: string;
   done?: boolean;
   unread?: boolean;
+  /** Commenti nuovi dall'ultima visita. */
+  fresh?: number;
   actions?: ReactNode;
   children?: ReactNode;
 }
 
-export function ThreadRow({ title, url, category, detail, done, unread, actions, children }: ThreadRowProps) {
+export function ThreadRow({ title, url, category, detail, done, unread, fresh = 0, actions, children }: ThreadRowProps) {
   const toast = useToast();
   return (
     <li className="m0t-row px-4 py-2.5">
@@ -32,6 +35,7 @@ export function ThreadRow({ title, url, category, detail, done, unread, actions,
           </a>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
             {unread && <span className="m0t-badge">NON LETTA</span>}
+            {fresh > 0 && <span className="font-mono font-bold text-active">+{newLabel(fresh)}</span>}
             {category && <span className="m0t-tag">{category}</span>}
             <span>{detail}</span>
           </p>

@@ -4,7 +4,7 @@ import { toRichText } from '../../src/modules/exporter/rich-text';
 import { findComposer, insertIntoComposer, trackComposerFocus } from '../../src/services/macchinazero/composer';
 import { onNativeBookmark, readMarkedStories } from '../../src/services/macchinazero/native-bookmarks';
 import { markNewComments } from '../../src/services/macchinazero/new-comments';
-import { extractThread, parseCount, parseSiteDate, readThread } from '../../src/services/macchinazero/page';
+import { extractThread, parseCount, parseSiteDate, readThread, readUsername } from '../../src/services/macchinazero/page';
 import { resolveSelectors } from '../../src/services/macchinazero/selectors';
 import { isM0Url, parseThreadUrl } from '../../src/services/macchinazero/urls';
 import { parsePage, THREAD_URL, threadHtml } from '../fixtures/thread';
@@ -109,6 +109,14 @@ describe('preferiti del sito', () => {
     toggle(1, true);
     await settle();
     expect(seen).toHaveLength(2);
+  });
+});
+
+describe('utente collegato', () => {
+  it('si legge solo con l’accesso effettuato', () => {
+    const header = (href: string, inner: string) => parsePage(`<header><a class="login" href="${href}">${inner}</a></header>`);
+    expect(readUsername(header('/account', '<svg></svg><span>ada</span><b class="balance">9</b>'), sel)).toBe('ada');
+    expect(readUsername(header('/login', 'Log in'), sel)).toBeUndefined();
   });
 });
 

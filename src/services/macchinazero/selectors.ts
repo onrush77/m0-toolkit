@@ -17,6 +17,7 @@ export const SELECTORS = {
   bookmark: { selector: '.bookmark', label: 'Segnalibro del sito', verified: true },
   discussion: { selector: 'a.discussion', label: 'Numero di commenti in un elenco', verified: true },
   commentCount: { selector: '#comments h2', label: 'Numero di commenti nella discussione', verified: true },
+  username: { selector: 'header a.login[href="/account"] > span', label: 'Utente collegato', verified: true },
   title: { selector: '.lead .story .headline', label: 'Titolo della discussione', verified: true },
   source: { selector: '.lead .story a.story-source', label: 'Link esterno della storia', verified: true },
   storyMeta: { selector: '.lead .story .meta', label: 'Riga autore e data', verified: true },

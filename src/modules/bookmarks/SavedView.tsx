@@ -6,6 +6,7 @@ import { Button, EmptyState, IconButton, Segmented } from '../../components/ui';
 import type { Library } from '../../services/storage/repository';
 import type { Bookmark } from '../../types/models';
 import { formatDate } from '../../utils/text';
+import { freshCount } from '../tracker/tracker';
 import { buildIndex, searchItems } from '../search/search';
 import { removeBookmark, restoreBookmark, updateBookmark } from './bookmarks';
 
@@ -14,8 +15,12 @@ type Filter = 'all' | 'open' | 'done';
 export function SavedView({ library }: { library: Library }) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<Filter>('all');
-  const { bookmarks } = library;
+  const { bookmarks, visits, settings } = library;
   const shown = useMemo(() => searchItems(buildIndex(bookmarks, []), { query, status }), [bookmarks, query, status]);
+  const fresh = useMemo(
+    () => new Map(settings.showNew ? visits.map((v) => [v.id, freshCount(v)]) : []),
+    [visits, settings.showNew],
+  );
   if (!bookmarks.length) {
     return (
       <EmptyState title="Nessuna discussione salvata">
@@ -47,7 +52,9 @@ export function SavedView({ library }: { library: Library }) {
         />
       </div>
       {shown.length ? (
-        <ul>{shown.map((item) => <SavedRow key={item.id} bookmark={item.bookmark!} />)}</ul>
+        <ul>{shown.map((item) => (
+          <SavedRow key={item.id} bookmark={item.bookmark!} fresh={fresh.get(item.id) ?? 0} />
+        ))}</ul>
       ) : (
         <EmptyState title="Nessun risultato">Prova con altre parole o cambia il filtro.</EmptyState>
       )}
@@ -55,7 +62,7 @@ export function SavedView({ library }: { library: Library }) {
   );
 }
 
-function SavedRow({ bookmark }: { bookmark: Bookmark }) {
+function SavedRow({ bookmark, fresh }: { bookmark: Bookmark; fresh: number }) {
   const toast = useToast();
   const [editing, setEditing] = useState(false);
   const done = bookmark.status === 'done';
@@ -66,6 +73,7 @@ function SavedRow({ bookmark }: { bookmark: Bookmark }) {
       category={bookmark.category}
       detail={`Salvata ${formatDate(bookmark.savedAt)}`}
       done={done}
+      fresh={fresh}
       actions={
         <>
           <IconButton

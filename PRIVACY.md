@@ -7,7 +7,7 @@ M0 Toolkit non raccoglie, non trasmette e non vende dati. Non usa server, statis
 ## Cosa salva, solo nel tuo browser
 
 - Le discussioni che salvi, con titolo, URL, autore, community, date, stato e le tue note.
-- Le discussioni che visiti su macchinazero.com: titolo, URL, community, date, numero di visite, stato di lettura e numero di commenti. Mai nelle finestre private. Si disattiva in **Settings → Cronologia**.
+- Le discussioni che visiti su macchinazero.com: titolo, URL, community, date, numero di visite, stato di lettura, numero di commenti e se sono tue. Il tuo nome utente viene solo confrontato con l'autore, mai salvato. Mai nelle finestre private. Si disattiva in **Settings → Cronologia**.
 - Le bozze di Markdown Tools e Code Formatter.
 - Le impostazioni.
 

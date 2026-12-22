@@ -34,6 +34,10 @@ export const VisitSchema = z.object({
   read: z.boolean(),
   /** Commenti presenti all'ultima visita. */
   commentCount: z.optional(z.number().check(z.nonnegative())),
+  /** Commenti visti dopo, in un elenco del sito. */
+  latestCount: z.optional(z.number().check(z.nonnegative())),
+  /** Pubblicata dall'utente: si salva solo questo, mai il nome. */
+  mine: z.optional(z.boolean()),
 });
 export type Visit = z.infer<typeof VisitSchema>;
 

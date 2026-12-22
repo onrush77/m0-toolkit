@@ -1,4 +1,5 @@
 import type { Visit } from '../../types/models';
+import { newLabel } from '../../utils/text';
 import { parseCount } from './page';
 import type { Selectors } from './selectors';
 import { parseThreadUrl } from './urls';
@@ -20,7 +21,7 @@ export function markNewComments(doc: Document, sel: Selectors, visits: Visit[]):
     labels.set(link, label);
     if (fresh > 0) {
       link.setAttribute(ATTRIBUTE, String(fresh));
-      link.setAttribute('aria-label', `${label}, ${fresh === 1 ? '1 nuovo' : `${fresh} nuovi`}`);
+      link.setAttribute('aria-label', `${label}, ${newLabel(fresh)}`);
     } else if (link.hasAttribute(ATTRIBUTE)) {
       link.removeAttribute(ATTRIBUTE);
       link.setAttribute('aria-label', label);

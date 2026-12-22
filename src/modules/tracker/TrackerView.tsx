@@ -5,9 +5,9 @@ import { useToast } from '../../components/toast';
 import { ConfirmButton, EmptyState, IconButton, Notice, Segmented } from '../../components/ui';
 import type { Library } from '../../services/storage/repository';
 import { timeAgo } from '../../utils/text';
-import { clearHistory, removeVisit, setRead } from './tracker';
+import { clearHistory, freshCount, removeVisit, setRead } from './tracker';
 
-type Filter = 'all' | 'unread' | 'read';
+type Filter = 'all' | 'unread' | 'read' | 'mine';
 const PAGE = 50;
 
 export function TrackerView({ library }: { library: Library }) {
@@ -28,18 +28,22 @@ export function TrackerView({ library }: { library: Library }) {
       </>
     );
   }
-  const shown = visits.filter((v) => filter === 'all' || v.read === (filter === 'read'));
+  const shown = visits.filter((v) => {
+    if (filter === 'mine') return v.mine === true;
+    return filter === 'all' || v.read === (filter === 'read');
+  });
   return (
     <>
       {paused}
       <div className="m0t-row flex flex-col gap-2.5 px-4 py-3">
         <Segmented
-          label="Stato di lettura"
+          label="Filtro"
           value={filter}
           options={[
             { value: 'all', label: 'Tutte' },
             { value: 'unread', label: 'Non lette' },
             { value: 'read', label: 'Lette' },
+            { value: 'mine', label: 'I miei thread' },
           ]}
           onChange={setFilter}
         />
@@ -60,6 +64,7 @@ export function TrackerView({ library }: { library: Library }) {
               url={v.url}
               category={v.category}
               unread={!v.read}
+              fresh={settings.showNew ? freshCount(v) : 0}
               detail={`${timeAgo(v.lastVisitAt)} · ${v.visits === 1 ? '1 visita' : `${v.visits} visite`}`}
               actions={
                 <>
@@ -75,7 +80,11 @@ export function TrackerView({ library }: { library: Library }) {
           ))}
         </ul>
       ) : (
-        <EmptyState title="Niente da mostrare">Nessuna discussione con questo stato.</EmptyState>
+        filter === 'mine' ? (
+          <EmptyState title="Nessun tuo thread">
+            Apri un tuo thread mentre sei collegato a Macchina Zero e comparirà qui. Quelli anonimi non vengono riconosciuti.
+          </EmptyState>
+        ) : <EmptyState title="Niente da mostrare">Nessuna discussione con questo stato.</EmptyState>
       )}
       {shown.length > limit && (
         <button type="button" className="w-full py-3 font-mono text-sm text-active hover:underline" onClick={() => setLimit(limit + PAGE)}>

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { removeBookmark, restoreBookmark, saveBookmark, updateBookmark } from '../../src/modules/bookmarks/bookmarks';
 import { buildIndex, categoriesOf, searchItems } from '../../src/modules/search/search';
-import { clearHistory, recordVisit, removeVisit, setRead } from '../../src/modules/tracker/tracker';
+import { clearHistory, freshCount, noteStory, recordVisit, removeVisit, setRead } from '../../src/modules/tracker/tracker';
 import { loadLibrary } from '../../src/services/storage/repository';
 
 const make = (id: number, title = `Titolo ${id}`, category = 'Home') => ({
@@ -46,6 +46,21 @@ describe('tracker', () => {
     await recordVisit({ ...make(1), commentCount: 12 });
     await recordVisit(make(1));
     expect((await loadLibrary()).visits[0]!.commentCount).toBe(12);
+  });
+  it('conta i nuovi commenti visti negli elenchi e riparte da zero alla visita', async () => {
+    const fresh = async () => freshCount((await loadLibrary()).visits[0]!);
+    await recordVisit({ ...make(1), commentCount: 12 });
+    expect(await fresh()).toBe(0);
+    await noteStory('1', { commentCount: 15, mine: true });
+    expect(await fresh()).toBe(3);
+    await noteStory('1', { commentCount: 11, mine: false });
+    expect(await fresh()).toBe(0);
+    await noteStory('1', { commentCount: 15, mine: false });
+    await recordVisit({ ...make(1), commentCount: 15 });
+    expect(await fresh()).toBe(0);
+    expect((await loadLibrary()).visits[0]!.mine).toBe(true);
+    await noteStory('9', { commentCount: 4, mine: true });
+    expect((await loadLibrary()).visits).toHaveLength(1);
   });
   it('oltre il limite scarta le visite più vecchie', async () => {
     for (let i = 1; i <= 4; i++) await recordVisit(make(i), i, 3);

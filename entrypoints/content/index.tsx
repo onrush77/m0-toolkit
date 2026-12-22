@@ -7,6 +7,7 @@ import css from '../../src/styles/ui.css?inline';
 import { DEFAULT_SETTINGS } from '../../src/types/models';
 import { reportError } from '../../src/utils/errors';
 import { InPageApp } from './InPage';
+import { noteListedStories } from './note-stories';
 import { trackCurrentThread } from './track-visit';
 
 // Dentro uno shadow root @property non vale: serve il valore iniziale esplicito.
@@ -44,6 +45,7 @@ export default defineContentScript({
     const selectors = resolveSelectors(settings.selectors);
     trackComposerFocus(document, () => selectors.composer);
     trackCurrentThread(selectors, settings);
+    noteListedStories(document, selectors).catch(reportError);
     createRoot(mountShadow()).render(<InPageApp selectors={selectors} />);
   },
 });

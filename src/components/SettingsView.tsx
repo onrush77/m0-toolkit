@@ -27,8 +27,8 @@ export function SettingsView({ library }: { library: Library }) {
           />
         )}
         <Toggle
-          label="Mostra i nuovi commenti negli elenchi"
-          hint="Conta quelli arrivati dalla tua ultima visita registrata."
+          label="Mostra i nuovi commenti"
+          hint="Negli elenchi del sito e nella sidebar, dalla tua ultima visita registrata."
           checked={settings.showNew}
           onChange={(showNew) => change({ showNew })}
         />

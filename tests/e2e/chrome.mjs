@@ -256,6 +256,36 @@ try {
     await page.screenshot({ path: join(ARTIFACTS, 'chrome-new.png') });
     await ext.close();
   });
+  await check('sidebar: nuovi commenti e filtro "I miei thread" (accesso simulato)', async () => {
+    const ext = await browser.newPage();
+    await ext.setViewport({ width: 360, height: 700 });
+    await ext.goto(`chrome-extension://${id}/sidepanel.html`);
+    await tab(ext, 'Thread Tracker');
+    await clickText(ext, 'I miei thread');
+    await bodyHas(ext, 'Nessun tuo thread');
+    // Da ospiti manca il nome: si completa l'intestazione prima che parta il content script.
+    const seeded = await ext.evaluate(async () => Object.values(await chrome.storage.local.get(null)).find((v) => v?.title === 'x').id);
+    await page.evaluateOnNewDocument((storyId) => addEventListener('DOMContentLoaded', () => {
+      const story = [...document.querySelectorAll('article.story')].find((s) => s.querySelector(`a.discussion[href^="/item/${storyId}/"]`));
+      const login = document.querySelector('header a.login');
+      if (!story || !login) return;
+      const name = document.createElement('span');
+      name.textContent = story.querySelector('a.author > span:not(.mod-badge)').textContent;
+      login.setAttribute('href', '/account');
+      login.replaceChildren(name);
+    }), seeded);
+    await page.bringToFront();
+    await page.goto('https://macchinazero.com/', { waitUntil: 'load' });
+    await ext.bringToFront();
+    await bodyHas(ext, '+2 nuovi');
+    const rows = await ext.evaluate(() => document.querySelectorAll('li.m0t-row').length);
+    await ext.screenshot({ path: join(ARTIFACTS, 'chrome-mine.png') });
+    await ext.setViewport({ width: 240, height: 700 });
+    assert(await ext.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'la sidebar esce dal bordo a 240px');
+    await ext.screenshot({ path: join(ARTIFACTS, 'chrome-mine-240.png') });
+    assert(rows === 1, `righe: ${rows}`);
+    await ext.close();
+  });
   await check('nessun errore in console', () => assert(!problems.length, problems.join(' | ')));
 } finally {
   await browser.close().catch(() => {});

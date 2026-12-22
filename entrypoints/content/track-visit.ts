@@ -1,6 +1,6 @@
 import { recordVisit, setRead } from '../../src/modules/tracker/tracker';
 import { isIncognito } from '../../src/services/browser/api';
-import { readThread } from '../../src/services/macchinazero/page';
+import { readThread, readUsername } from '../../src/services/macchinazero/page';
 import type { Selectors } from '../../src/services/macchinazero/selectors';
 import { storage } from '../../src/services/storage/adapter';
 import { KEYS } from '../../src/services/storage/keys';
@@ -14,13 +14,15 @@ export function trackCurrentThread(selectors: Selectors, settings: Settings): vo
   const thread = readThread(document, location.href, selectors);
   if (!thread || !settings.trackHistory || isIncognito()) return;
 
+  const username = readUsername(document, selectors);
+  const mine = !!username && thread.author === username;
   let seconds = 0;
   let recorded = false;
   const tick = async () => {
     if (document.hidden) return;
     if (!recorded) {
       recorded = true;
-      await recordVisit(thread);
+      await recordVisit({ ...thread, mine });
       if (!settings.autoRead) stop();
       return;
     }

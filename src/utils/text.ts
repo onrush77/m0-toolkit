@@ -24,3 +24,5 @@ export function timeAgo(time: number, now = Date.now()): string {
 
 /** Lunghezza in caratteri Unicode, come la conta il sito. */
 export const charCount = (text: string): number => Array.from(text).length;
+
+export const newLabel = (count: number): string => (count === 1 ? '1 nuovo' : `${count} nuovi`);
